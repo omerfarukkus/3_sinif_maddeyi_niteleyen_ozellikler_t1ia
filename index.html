@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3. Sınıf Fen Bilimleri - Maddeyi Niteleyen Özellikler</title>
+
+<!-- React ve ReactDOM (Arayüz oluşturmak için) -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<!-- Babel (JSX kodunu tarayıcının anlaması için) -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<!-- Tailwind CSS (Tasarım için) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts (Yazı tipi) -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #292524; /* stone-800 */
+}
+.chalk-border {
+border: 12px solid #5d4037;
+border-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0V0zm20 20h20v20H20V20zM0 20h20v20H0V20z' fill='%23795548' fill-opacity='0.4' fill-rule='evenodd'/%3E") 10;
+box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.5);
+}
+.chalk-text {
+color: #fff;
+text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+}
+.chalk-dust {
+background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// --- İKON BİLEŞENLERİ (SVG) ---
+// Harici kütüphane sorunlarını önlemek için ikonları buraya gömüyoruz.
+const IconHeart = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+);
+const IconTrophy = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+);
+const IconRefresh = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+);
+const IconAlert = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+);
+const IconCheck = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+);
+const IconX = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+);
+const IconBook = ({ className, size = 24 }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+);
+
+const MaddeOzellikleriTesti = () => {
+const [gameState, setGameState] = useState('start');
+const [currentQuestion, setCurrentQuestion] = useState(0);
+const [score, setScore] = useState(0);
+const [lives, setLives] = useState(4);
+const [animatingScore, setAnimatingScore] = useState(null);
+const [feedback, setFeedback] = useState(null);
+
+const questions = [
+{ id: 1, text: "Pamuk, yün ve sünger gibi maddelerin ortak özelliği nedir?", options: ["Sert", "Yumuşak", "Kırılgan"], answer: "Yumuşak" },
+{ id: 2, text: "Aşağıdakilerden hangisi 'kırılgan' bir maddedir?", options: ["Porselen Tabak", "Demir Çubuk", "Plastik Top"], answer: "Porselen Tabak" },
+{ id: 3, text: "Lastik, balon ve sünger kuvvet uygulandığında şekil değiştirir, kuvvet kalkınca eski haline döner. Bu özellik nedir?", options: ["Berk", "Esnek", "Pürüzlü"], answer: "Esnek" },
+{ id: 4, text: "Aynanın yüzeyine dokunduğumuzda nasıl hissederiz?", options: ["Pürüzlü", "Pürüzsüz", "Esnek"], answer: "Pürüzsüz" },
+{ id: 5, text: "Ağaç kabuğu, ceviz kabuğu ve araba lastiği gibi maddelerin yüzeyi nasıldır?", options: ["Pürüzlü", "Pürüzsüz", "Saydam"], answer: "Pürüzlü" },
+{ id: 6, text: "Çilek, limon ve biberi birbirinden ayırmak için hangi duyumuzu kullanırız?", options: ["İşitme", "Tatma", "Duyma"], answer: "Tatma" },
+{ id: 7, text: "Çiçeğin kokusu, çöpün kokusu... Bu maddeleri hangi organımızla algılarız?", options: ["Burun", "Deri", "Göz"], answer: "Burun" },
+{ id: 8, text: "Taş, mermer ve demir gibi bükülmesi zor olan maddelere ne denir?", options: ["Yumuşak", "Sert", "Esnek"], answer: "Sert" },
+{ id: 9, text: "Gözlük camı düştüğünde kolayca kırılabilir. Bu yüzden gözlük camı ....... bir maddedir?", options: ["Sağlam", "Esnek", "Kırılgan"], answer: "Kırılgan" },
+{ id: 10, text: "Televizyon, bilgisayar ve telefon ekranları nasıl bir yüzeye sahiptir?", options: ["Pürüzsüz", "Pürüzlü", "Yumuşak"], answer: "Pürüzsüz" },
+{ id: 11, text: "Rendelenmiş havuç veya zımpara kağıdına dokunduğumuzda ne hissederiz?", options: ["Kayganlık", "Pürüzlülük", "Yumuşaklık"], answer: "Pürüzlülük" },
+{ id: 12, text: "Oyun hamuru yumuşaktır ancak esnek değildir. Çünkü...", options: ["Eski haline dönmez", "Çok serttir", "Kırılır"], answer: "Eski haline dönmez" }
+];
+
+const startGame = () => {
+setGameState('playing');
+setScore(0);
+setLives(4);
+setCurrentQuestion(0);
+setFeedback(null);
+};
+
+const handleAnswer = (selectedOption) => {
+if (feedback) return;
+
+const isCorrect = selectedOption === questions[currentQuestion].answer;
+
+if (isCorrect) {
+setScore(s => s + 10);
+setAnimatingScore('plus');
+setFeedback('correct');
+} else {
+setScore(s => Math.max(0, s - 5));
+setLives(l => l - 1);
+setAnimatingScore('minus');
+setFeedback('wrong');
+}
+
+setTimeout(() => {
+setAnimatingScore(null);
+if (!isCorrect && lives <= 1) {
+setGameState('gameover');
+} else if (currentQuestion + 1 < questions.length) {
+setCurrentQuestion(q => q + 1);
+setFeedback(null);
+} else {
+setGameState('victory');
+}
+}, 1500);
+};
+
+const ScoreAnimation = () => {
+if (!animatingScore) return null;
+const isPlus = animatingScore === 'plus';
+return (
+<div className={`fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-6xl font-bold z-50 animate-bounce
+${isPlus ? 'text-green-400 drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)]' : 'text-red-500 drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)]'}`}>
+{isPlus ? '+10' : '-5'}
+</div>
+);
+};
+
+return (
+<div className="min-h-screen bg-stone-800 flex items-center justify-center p-4 font-quicksand relative overflow-hidden">
+<div className="w-full max-w-lg bg-[#2e3b33] chalk-border rounded-lg relative min-h-[600px] flex flex-col chalk-dust">
+
+{/* Vidalar */}
+<div className="absolute top-2 left-2 w-3 h-3 rounded-full bg-gray-400 shadow-inner"></div>
+<div className="absolute top-2 right-2 w-3 h-3 rounded-full bg-gray-400 shadow-inner"></div>
+<div className="absolute bottom-2 left-2 w-3 h-3 rounded-full bg-gray-400 shadow-inner"></div>
+<div className="absolute bottom-2 right-2 w-3 h-3 rounded-full bg-gray-400 shadow-inner"></div>
+
+{/* --- BAŞLANGIÇ EKRANI --- */}
+{gameState === 'start' && (
+<div className="flex flex-col items-center justify-center h-full p-8 text-center space-y-8 flex-grow z-10">
+<div className="bg-white/10 p-6 rounded-full border-4 border-dashed border-white/30">
+<IconBook size={64} className="text-yellow-200" />
+</div>
+<div>
+<h1 className="text-4xl font-bold chalk-text text-yellow-100 mb-2">FEN BİLİMLERİ</h1>
+<h2 className="text-2xl chalk-text text-white">Maddeyi Niteleyen Özellikler</h2>
+</div>
+<div className="bg-black/20 p-4 rounded-lg text-left w-full space-y-2 text-white/90">
+<p className="flex items-center"><IconCheck size={16} className="mr-2 text-green-400"/> Doğru Cevap: <span className="text-green-400 font-bold ml-1">+10 Puan</span></p>
+<p className="flex items-center"><IconX size={16} className="mr-2 text-red-400"/> Yanlış Cevap: <span className="text-red-400 font-bold ml-1">-5 Puan</span></p>
+<p className="flex items-center"><IconHeart size={16} className="mr-2 text-red-500"/> 4 Can Hakkı</p>
+</div>
+<button 
+onClick={startGame}
+className="w-full py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-2xl font-bold shadow-[0_4px_0_rgb(21,128,61)] active:shadow-none active:translate-y-[4px] transition-all flex items-center justify-center gap-2"
+>
+TESTE BAŞLA
+</button>
+</div>
+)}
+
+{/* --- OYUN EKRANI --- */}
+{gameState === 'playing' && (
+<div className="flex flex-col h-full p-4 relative z-10">
+<div className="flex justify-between items-center mb-6 bg-black/20 p-3 rounded-lg border border-white/10">
+<div className="flex items-center gap-1">
+{[...Array(4)].map((_, i) => (
+<IconHeart 
+key={i} 
+size={24} 
+className={`${i < lives ? 'fill-red-500 text-red-600' : 'fill-gray-600 text-gray-700'} transition-all`}
+/>
+))}
+</div>
+<div className="text-2xl font-bold text-yellow-300 chalk-text">
+PUAN: {score}
+</div>
+</div>
+
+<div className="flex-grow flex flex-col justify-center mb-4">
+<div className="text-center mb-2 text-white/60 text-sm font-bold uppercase tracking-widest">
+Soru {currentQuestion + 1} / {questions.length}
+</div>
+<div className="bg-transparent border-b-2 border-dashed border-white/20 pb-8 mb-6">
+<h3 className="text-2xl md:text-3xl text-white font-medium text-center leading-relaxed chalk-text">
+{questions[currentQuestion].text}
+</h3>
+</div>
+
+<div className="space-y-3">
+{questions[currentQuestion].options.map((option, index) => {
+let btnClass = "bg-white/10 border-2 border-white/20 text-white hover:bg-white/20"; 
+
+if (feedback) {
+if (option === questions[currentQuestion].answer) {
+btnClass = "bg-green-600 border-green-400 text-white shadow-[0_0_15px_rgba(34,197,94,0.6)]";
+} else if (option !== questions[currentQuestion].answer && feedback === 'wrong') {
+btnClass = "bg-white/5 text-white/40 border-transparent";
+}
+}
+
+return (
+<button
+key={index}
+onClick={() => handleAnswer(option)}
+disabled={feedback !== null}
+className={`w-full p-4 rounded-xl text-xl font-bold transition-all transform active:scale-95 flex items-center justify-between group ${btnClass}`}
+>
+<span className="flex items-center">
+<span className="w-8 h-8 rounded-full border border-current flex items-center justify-center mr-3 text-sm opacity-70">
+{["A", "B", "C"][index]}
+</span>
+{option}
+</span>
+{feedback === 'correct' && option === questions[currentQuestion].answer && <IconCheck className="animate-pulse"/>}
+</button>
+);
+})}
+</div>
+</div>
+<ScoreAnimation />
+</div>
+)}
+
+{/* --- OYUN BİTTİ EKRANI --- */}
+{gameState === 'gameover' && (
+<div className="flex flex-col items-center justify-center h-full p-8 text-center space-y-6 z-10 animate-fade-in">
+<IconAlert size={80} className="text-red-400 mb-4" />
+<h2 className="text-4xl font-bold text-red-300 chalk-text">OYUN BİTTİ!</h2>
+<p className="text-xl text-white/80">Canların tükendi. Pes etmek yok, tekrar dene!</p>
+<div className="text-3xl font-bold text-white bg-white/10 px-8 py-4 rounded-lg border border-dashed border-white/30">
+Toplam Puan: <span className="text-yellow-300">{score}</span>
+</div>
+<button 
+onClick={startGame}
+className="mt-8 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xl font-bold flex items-center gap-2 shadow-lg"
+>
+<IconRefresh /> Tekrar Dene
+</button>
+</div>
+)}
+
+{/* --- KAZANMA EKRANI --- */}
+{gameState === 'victory' && (
+<div className="flex flex-col items-center justify-center h-full p-8 text-center space-y-6 z-10">
+<IconTrophy size={80} className="text-yellow-400 animate-bounce mb-4" />
+<h2 className="text-4xl font-bold text-yellow-300 chalk-text">TEBRİKLER!</h2>
+<p className="text-xl text-white">Bütün soruları tamamladın. Harika bir iş çıkardın!</p>
+
+<div className="bg-[#1e2822] p-6 rounded-xl border-2 border-yellow-500/50 w-full max-w-sm">
+<div className="text-gray-400 text-sm uppercase tracking-widest mb-1">Skorun</div>
+<div className="text-5xl font-bold text-white">{score}</div>
+<div className="mt-4 flex justify-center gap-2">
+{[...Array(3)].map((_,i) => (
+<div key={i} className={`text-2xl ${score > (i*30) ? 'text-yellow-400' : 'text-gray-600'}`}>★</div>
+))}
+</div>
+</div>
+
+<button 
+onClick={startGame}
+className="mt-4 px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-full text-xl font-bold flex items-center gap-2 shadow-lg"
+>
+<IconRefresh /> Yeniden Oyna
+</button>
+</div>
+)}
+
+<div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-2 bg-white/10 rounded-full blur-sm"></div>
+</div>
+</div>
+);
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<MaddeOzellikleriTesti />);
+</script>
+</body>
+</html>
